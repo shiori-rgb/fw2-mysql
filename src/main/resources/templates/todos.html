@@ -123,20 +123,24 @@
                         <span th:if="${trash == 1}" th:text="${todo.scheduledDate == null ? #messages.msg('quickSchedule.none') : todo.scheduledDate}"></span>
                         <span th:if="${todo.plannedStartTime != null}" th:text="| ${todo.plannedStartTime}| "></span>
                         <span th:if="${todo.plannedEndTime != null}" th:text="|〜 ${todo.plannedEndTime}| "></span>
+                        <span class="timer-summary" th:if="${todo.actualSeconds != null}">
+                            <span th:text="#{timeBlock.actual}">実績</span>
+                            <span class="timer-actual" th:text="${todo.actualSeconds}">0:00:00</span>
+                            <span th:if="${todo.plannedMinutes != null}" th:text="| / ${todo.plannedMinutes} #{timeBlock.minutes}|"> / 30 分</span>
+                        </span>
                     </td>
                     <td>
-                        <span th:text="${todo.completed ? #messages.msg('todo.status.completed') : #messages.msg('todo.status.incomplete')}"></span>
-                        <span th:if="${todo.completed and todo.completedAt != null}"
+                        <span class="todo-status-label" th:text="${todo.completed ? #messages.msg('todo.status.completed') : #messages.msg('todo.status.incomplete')}"></span>
+                        <span class="todo-completed-at" th:if="${todo.completed and todo.completedAt != null}"
                               th:text="| (${#temporals.format(todo.completedAt, 'yyyy-MM-dd HH:mm')})|"></span>
                     </td>
                     <td>
                         <div th:if="${trash == 0}">
-                            <div class="timer-controls" th:attr="data-todo-id=${todo.id},data-status=${todo.timerStatus},data-started-at=${todo.timerStartedAt},data-actual-seconds=${todo.actualSeconds}">
+                            <div class="timer-controls" th:if="${!todo.completed}" th:attr="data-todo-id=${todo.id},data-status=${todo.timerStatus},data-started-at=${todo.timerStartedAt},data-actual-seconds=${todo.actualSeconds}">
                                 <button class="icon-button timer-button" type="button" data-action="start" th:if="${todo.timerStatus == null or todo.timerStatus == 'IDLE' or todo.timerStatus == 'STOPPED'}" th:attr="aria-label=#{timeBlock.start},title=#{timeBlock.start}"><svg class="icon-svg icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg></button>
                                 <button class="icon-button timer-button" type="button" data-action="pause" th:if="${todo.timerStatus == 'RUNNING'}" th:attr="aria-label=#{timeBlock.pause},title=#{timeBlock.pause}"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg></button>
                                 <button class="icon-button timer-button" type="button" data-action="resume" th:if="${todo.timerStatus == 'PAUSED'}" th:attr="aria-label=#{timeBlock.resume},title=#{timeBlock.resume}"><svg class="icon-svg icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg></button>
                                 <button class="icon-button timer-button" type="button" data-action="stop" th:if="${todo.timerStatus == 'RUNNING' or todo.timerStatus == 'PAUSED'}" th:attr="aria-label=#{timeBlock.stop},title=#{timeBlock.stop}"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"></rect></svg></button>
-                                <span class="timer-meta"><span th:text="#{timeBlock.actual}">実績</span> <span class="timer-actual" th:text="${todo.actualSeconds == null ? 0 : todo.actualSeconds}">0:00:00</span><span th:if="${todo.plannedMinutes != null}" th:text="| / ${todo.plannedMinutes} #{timeBlock.minutes}|"> / 30 分</span></span>
                             </div>
                             <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
                                 <input type="hidden" name="keyword" th:value="${keyword}">
@@ -190,8 +194,9 @@
                 if (control.dataset.status === 'RUNNING' && control.dataset.startedAt) {
                     seconds += Math.max(0, (Date.now() - new Date(control.dataset.startedAt).getTime()) / 1000);
                 }
-                const display = control.querySelector('.timer-actual');
-                if (display) display.textContent = formatSeconds(seconds);
+                const row = control.closest('tr');
+                const displays = row ? row.querySelectorAll('.timer-summary .timer-actual') : [];
+                displays.forEach((display) => display.textContent = formatSeconds(seconds));
             });
         }
         document.querySelectorAll('.timer-button').forEach((button) => {

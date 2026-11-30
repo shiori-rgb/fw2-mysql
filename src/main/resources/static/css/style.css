@@ -383,13 +383,13 @@ body.sidebar-collapsed .container {
 }
 
 .todo-table col.todo-col-select { width: 5%; }
-.todo-table col.todo-col-title { width: 26%; }
-.todo-table col.todo-col-category { width: 13%; }
-.todo-table col.todo-col-priority { width: 6%; }
-.todo-table col.todo-col-date { width: 11%; }
-.todo-table col.todo-col-time-block { width: 15%; }
-.todo-table col.todo-col-status { width: 7%; }
-.todo-table col.todo-col-actions { width: 17%; }
+.todo-table col.todo-col-title { width: 24%; }
+.todo-table col.todo-col-category { width: 12%; }
+.todo-table col.todo-col-priority { width: 7%; }
+.todo-table col.todo-col-date { width: 10%; }
+.todo-table col.todo-col-time-block { width: 14%; }
+.todo-table col.todo-col-status { width: 13%; }
+.todo-table col.todo-col-actions { width: 15%; }
 
 .todo-table th,
 .todo-table td {
@@ -435,6 +435,19 @@ body.sidebar-collapsed .container {
 }
 
 .todo-table td:nth-child(3) {
+    white-space: nowrap;
+}
+
+.todo-status-label,
+.todo-completed-at {
+    display: block;
+}
+
+.todo-completed-at {
+    margin-top: 3px;
+    color: var(--theme-muted);
+    font-size: 11px;
+    line-height: 1.25;
     white-space: nowrap;
 }
 
@@ -675,10 +688,22 @@ body.sidebar-collapsed .container {
 }
 
 .timer-meta {
-    width: 100%;
     color: var(--theme-muted);
     font-size: 12px;
     line-height: 1.25;
+}
+
+.timer-summary {
+    display: block;
+    margin-top: 5px;
+    color: var(--theme-muted);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.todo-table tr[data-completed="true"] .timer-summary {
+    color: var(--theme-text);
+    font-weight: 600;
 }
 
 .quick-schedule-toolbar {
@@ -748,6 +773,21 @@ body.sidebar-collapsed .container {
     border-radius: 6px;
     color: var(--theme-text);
     font-size: 18px;
+}
+
+body.has-sidebar .pagination {
+    left: 252px;
+}
+
+body.sidebar-collapsed .pagination {
+    left: 72px;
+}
+
+@media (max-width: 760px) {
+    body.has-sidebar .pagination,
+    body.sidebar-collapsed .pagination {
+        left: 0;
+    }
 }
 
 .calendar-nav {
