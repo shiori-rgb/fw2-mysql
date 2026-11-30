@@ -235,9 +235,17 @@ body.has-sidebar .container {
 }
 
 .app-sidebar__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 20px;
     color: var(--theme-main);
     text-align: center;
+}
+
+.sidebar-icon {
+    width: 18px;
+    height: 18px;
 }
 
 .app-sidebar__label {
@@ -774,6 +782,16 @@ body.sidebar-collapsed .container {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--theme-main) 55%, transparent);
+    outline-offset: 2px;
 }
 
 .todo-table form .link {

@@ -33,8 +33,8 @@
 
     const picker = document.createElement('div');
     picker.className = 'theme-picker';
-    picker.innerHTML = '<button class="theme-picker__toggle" type="button" aria-label="カラーテーマを選択" aria-expanded="false">🎨</button>' +
-        '<div class="theme-picker__menu" hidden></div>';
+    picker.innerHTML = '<button class="theme-picker__toggle" type="button" aria-label="カラーテーマを選択" aria-expanded="false" aria-controls="themePickerMenu"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="9" cy="9" r="1"></circle><circle cx="15" cy="8" r="1"></circle><circle cx="16" cy="13" r="1"></circle><path d="M8 16c1.5-1 3-1 4.5 0"></path></svg></button>' +
+        '<div class="theme-picker__menu" id="themePickerMenu" hidden></div>';
     const themeHost = document.querySelector('.theme-picker-host');
     if (themeHost) {
         picker.classList.add('theme-picker--inline');

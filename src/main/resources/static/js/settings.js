@@ -21,6 +21,7 @@
     button.className = link.className + ' settings-feature-button';
     button.dataset.settingsTarget = link.getAttribute('href').substring(1);
     button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', button.dataset.settingsTarget);
     button.innerHTML = link.innerHTML;
     link.replaceWith(button);
   });
@@ -35,7 +36,10 @@
     history.replaceState(null, '', '#' + panel.id);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  document.querySelectorAll('.settings-feature-button').forEach(function (button) { button.addEventListener('click', function () { show(button); }); });
+  document.querySelectorAll('.settings-feature-button').forEach(function (button) {
+    if (button.dataset.settingsTarget) button.setAttribute('aria-controls', button.dataset.settingsTarget);
+    button.addEventListener('click', function () { show(button); });
+  });
   const hashButton = document.querySelector('[data-settings-target="' + window.location.hash.substring(1) + '"]');
   if (hashButton) show(hashButton);
 
