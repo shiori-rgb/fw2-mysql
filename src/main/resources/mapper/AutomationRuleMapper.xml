@@ -2,6 +2,11 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.todoapp.AutomationRuleMapper">
     <select id="findAll" resultType="com.example.todoapp.AutomationRule">SELECT * FROM automation_rules ORDER BY enabled DESC, id DESC</select>
+    <select id="findAllForData" resultType="com.example.todoapp.AutomationRule">SELECT * FROM automation_rules ORDER BY id</select>
+    <delete id="deleteAllRuns">DELETE FROM automation_rule_runs</delete>
+    <delete id="deleteAllRules">DELETE FROM automation_rules</delete>
+    <insert id="insertForRestore">INSERT INTO automation_rules (id,name,condition_type,condition_value,condition_detail,target_project_id,target_category,action_type,action_value,action_detail,enabled,created_at,updated_at,last_executed_at,execution_count) VALUES (#{id},#{name},#{conditionType},#{conditionValue},#{conditionDetail},#{targetProjectId},#{targetCategory},#{actionType},#{actionValue},#{actionDetail},#{enabled},#{createdAt},#{updatedAt},#{lastExecutedAt},#{executionCount})</insert>
+    <update id="updateForRestore">UPDATE automation_rules SET name=#{name},condition_type=#{conditionType},condition_value=#{conditionValue},condition_detail=#{conditionDetail},target_project_id=#{targetProjectId},target_category=#{targetCategory},action_type=#{actionType},action_value=#{actionValue},action_detail=#{actionDetail},enabled=#{enabled},created_at=#{createdAt},updated_at=#{updatedAt},last_executed_at=#{lastExecutedAt},execution_count=#{executionCount} WHERE id=#{id}</update>
     <select id="findById" resultType="com.example.todoapp.AutomationRule">SELECT * FROM automation_rules WHERE id=#{id}</select>
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO automation_rules (name, condition_type, condition_value, condition_detail, target_project_id,

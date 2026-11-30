@@ -98,6 +98,34 @@
                 #{projectId}, #{sectionId}, COALESCE(#{completed}, FALSE))
     </insert>
 
+    <select id="findAllForData" resultType="com.example.todoapp.Todo">
+        SELECT id, title, detail, category, priority, due_date, scheduled_date,
+               planned_start_time, planned_end_time, planned_minutes, actual_seconds,
+               timer_started_at, timer_status, schedule_change_count, project_id, section_id,
+               completed, completed_at, deleted_at, pinned, created_at, updated_at
+        FROM todos ORDER BY id
+    </select>
+    <select id="countAllForData" resultType="long">SELECT COUNT(*) FROM todos</select>
+    <select id="countCompletedForData" resultType="long">SELECT COUNT(*) FROM todos WHERE completed = TRUE AND deleted_at IS NULL</select>
+    <update id="deleteCompleted">UPDATE todos SET deleted_at = CURRENT_TIMESTAMP WHERE completed = TRUE AND deleted_at IS NULL</update>
+    <update id="deleteCompletedBefore">UPDATE todos SET deleted_at = CURRENT_TIMESTAMP WHERE completed = TRUE AND deleted_at IS NULL AND completed_at &lt; #{before}</update>
+    <delete id="deleteAllData">DELETE FROM todos</delete>
+    <insert id="insertForRestore">
+        INSERT INTO todos (id,title,detail,category,priority,due_date,scheduled_date,planned_start_time,planned_end_time,
+          planned_minutes,actual_seconds,timer_started_at,timer_status,schedule_change_count,project_id,section_id,
+          completed,completed_at,deleted_at,pinned,created_at,updated_at)
+        VALUES (#{id},#{title},#{detail},#{category},#{priority},#{dueDate},#{scheduledDate},#{plannedStartTime},#{plannedEndTime},
+          #{plannedMinutes},COALESCE(#{actualSeconds},0),#{timerStartedAt},COALESCE(#{timerStatus},'IDLE'),COALESCE(#{scheduleChangeCount},0),
+          #{projectId},#{sectionId},COALESCE(#{completed},FALSE),#{completedAt},#{deletedAt},COALESCE(#{pinned},FALSE),#{createdAt},#{updatedAt})
+    </insert>
+    <update id="updateForRestore">
+        UPDATE todos SET title=#{title},detail=#{detail},category=#{category},priority=#{priority},due_date=#{dueDate},scheduled_date=#{scheduledDate},
+          planned_start_time=#{plannedStartTime},planned_end_time=#{plannedEndTime},planned_minutes=#{plannedMinutes},actual_seconds=#{actualSeconds},
+          timer_started_at=#{timerStartedAt},timer_status=#{timerStatus},schedule_change_count=#{scheduleChangeCount},project_id=#{projectId},section_id=#{sectionId},
+          completed=#{completed},completed_at=#{completedAt},deleted_at=#{deletedAt},pinned=#{pinned},created_at=#{createdAt},updated_at=#{updatedAt}
+        WHERE id=#{id}
+    </update>
+
     <update id="update">
         UPDATE todos
         SET title = #{title},

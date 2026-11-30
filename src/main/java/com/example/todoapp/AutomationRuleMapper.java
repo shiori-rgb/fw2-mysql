@@ -8,6 +8,11 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface AutomationRuleMapper {
     List<AutomationRule> findAll();
+    List<AutomationRule> findAllForData();
+    int deleteAllRuns();
+    int deleteAllRules();
+    int insertForRestore(AutomationRule rule);
+    int updateForRestore(AutomationRule rule);
     AutomationRule findById(Long id);
     int insert(AutomationRule rule);
     int update(AutomationRule rule);

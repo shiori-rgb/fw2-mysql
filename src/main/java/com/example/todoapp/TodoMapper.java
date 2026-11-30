@@ -21,6 +21,15 @@ public interface TodoMapper {
 
     int insert(Todo todo);
 
+    List<Todo> findAllForData();
+    long countAllForData();
+    long countCompletedForData();
+    int deleteCompleted();
+    int deleteCompletedBefore(@Param("before") LocalDate before);
+    int deleteAllData();
+    int insertForRestore(Todo todo);
+    int updateForRestore(Todo todo);
+
     Todo findById(Long id);
 
     int update(Todo todo);

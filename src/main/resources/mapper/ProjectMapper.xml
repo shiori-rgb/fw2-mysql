@@ -14,6 +14,16 @@
         </where>
         ORDER BY favorite DESC, name ASC
     </select>
+    <select id="findAllForData" resultType="com.example.todoapp.Project">SELECT id,name,description,target_date,icon,color,favorite,archived FROM projects ORDER BY id</select>
+    <select id="findAllSectionsForData" resultType="com.example.todoapp.ProjectSection">SELECT id,project_id,name,sort_order FROM project_sections ORDER BY id</select>
+    <delete id="deleteAllSections">DELETE FROM project_sections</delete>
+    <delete id="deleteAllProjects">DELETE FROM projects</delete>
+    <insert id="insertForRestore">
+      INSERT INTO projects (id,name,description,target_date,icon,color,favorite,archived)
+      VALUES (#{id},#{name},#{description},#{targetDate},#{icon},#{color},#{favorite},#{archived})
+    </insert>
+    <update id="updateForRestore">UPDATE projects SET name=#{name},description=#{description},target_date=#{targetDate},icon=#{icon},color=#{color},favorite=#{favorite},archived=#{archived} WHERE id=#{id}</update>
+    <insert id="insertSectionForRestore">INSERT INTO project_sections (id,project_id,name,sort_order) VALUES (#{id},#{projectId},#{name},#{sortOrder})</insert>
 
     <select id="findById" resultType="com.example.todoapp.Project">
         SELECT id, name, description, target_date, icon, color, favorite, archived

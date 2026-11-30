@@ -13,6 +13,13 @@ public interface ProjectMapper {
     Project findById(Long id);
 
     int insert(Project project);
+    List<Project> findAllForData();
+    List<ProjectSection> findAllSectionsForData();
+    int deleteAllSections();
+    int deleteAllProjects();
+    int insertForRestore(Project project);
+    int updateForRestore(Project project);
+    int insertSectionForRestore(ProjectSection section);
 
     int update(Project project);
 
