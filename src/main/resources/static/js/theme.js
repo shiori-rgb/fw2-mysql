@@ -35,7 +35,13 @@
     picker.className = 'theme-picker';
     picker.innerHTML = '<button class="theme-picker__toggle" type="button" aria-label="カラーテーマを選択" aria-expanded="false">🎨</button>' +
         '<div class="theme-picker__menu" hidden></div>';
-    document.body.appendChild(picker);
+    const themeHost = document.querySelector('.theme-picker-host');
+    if (themeHost) {
+        picker.classList.add('theme-picker--inline');
+        themeHost.appendChild(picker);
+    } else {
+        document.body.appendChild(picker);
+    }
 
     const toggle = picker.querySelector('.theme-picker__toggle');
     const menu = picker.querySelector('.theme-picker__menu');
