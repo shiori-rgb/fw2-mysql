@@ -328,8 +328,10 @@
 
         document.querySelectorAll('.todo-table tbody tr').forEach((row) => {
             const dueDate = row.dataset.dueDate;
+            const scheduledDate = row.dataset.scheduledDate;
             const completed = row.dataset.completed === 'true';
-            if (dueDate && dueDate < today && !completed) {
+            const isOverdue = (dueDate && dueDate < today) || (scheduledDate && scheduledDate < today);
+            if (isOverdue && !completed) {
                 row.classList.add('todo-row--overdue');
             }
         });

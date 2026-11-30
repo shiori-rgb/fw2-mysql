@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class DataManagementService {
     private static final String BACKUP_VERSION = "1.0";
     private static final DateTimeFormatter FILE_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+    private static final DateTimeFormatter DISPLAY_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final String[] CSV_HEADERS = { "id", "title", "detail", "category", "priority", "dueDate",
             "scheduledDate", "plannedStartTime", "plannedEndTime", "plannedMinutes", "actualSeconds", "timerStatus",
             "scheduleChangeCount", "projectId", "sectionId", "completed", "completedAt", "deletedAt", "pinned",
@@ -54,7 +55,7 @@ public class DataManagementService {
         return Map.of("totalTodos", todos.size(), "completedTodos", todos.stream().filter(t -> Boolean.TRUE.equals(t.getCompleted())).count(),
                 "openTodos", todos.stream().filter(t -> !Boolean.TRUE.equals(t.getCompleted())).count(),
                 "categories", todos.stream().map(Todo::getCategory).filter(Objects::nonNull).distinct().count(),
-                "tags", 0, "lastBackupAt", lastBackupAt == null ? "" : lastBackupAt.toString());
+                "tags", 0, "lastBackupAt", lastBackupAt == null ? "" : lastBackupAt.format(DISPLAY_TIME));
     }
 
     public byte[] exportCsv() {
