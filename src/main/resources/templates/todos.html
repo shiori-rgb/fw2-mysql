@@ -8,16 +8,21 @@
 </head>
 <body>
     <div class="container todo-list-page">
-        <h1 class="page-title" th:text="#{todo.list.title}">やること一覧</h1>
-        <nav class="language-switcher">
-            <a class="language-flag language-flag--ja" href="?lang=ja" title="日本語" aria-label="日本語">🇯🇵</a>
-            <a class="language-flag language-flag--en" href="?lang=en" title="English" aria-label="English">🇬🇧</a>
-        </nav>
+        <div class="todo-page-header">
+            <h1 class="page-title" th:text="#{todo.list.title}">やること一覧</h1>
+            <nav class="language-switcher">
+                <a class="language-flag language-flag--ja" href="?lang=ja" title="日本語" aria-label="日本語">🇯🇵</a>
+                <a class="language-flag language-flag--en" href="?lang=en" title="English" aria-label="English">🇬🇧</a>
+            </nav>
+        </div>
 
         <p class="flash" th:if="${message != null}" th:text="${message}"></p>
 
         <form class="search-bar" action="/todos" method="get">
-            <input class="form-input" type="text" name="keyword" th:placeholder="#{common.searchPlaceholder}" th:value="${keyword}">
+            <label class="search-field">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input class="form-input" type="text" name="keyword" th:placeholder="#{common.searchPlaceholder}" th:value="${keyword}">
+            </label>
             <select class="form-input" name="category">
                 <option value="" th:selected="${category == ''}" th:text="#{todo.category.all}">すべて</option>
                 <option value="デザイン" th:selected="${category == 'デザイン'}" th:text="#{todo.category.design}">デザイン</option>
@@ -26,7 +31,6 @@
                 <option value="資格" th:selected="${category == '資格'}" th:text="#{todo.category.qualification}">資格</option>
                 <option value="就職活動" th:selected="${category == '就職活動'}" th:text="#{todo.category.jobHunting}">就職活動</option>
             </select>
-            <input type="hidden" name="order" th:value="${order}">
             <input type="hidden" name="page" th:value="${page}">
             <input type="hidden" name="trash" th:value="${trash}">
             <input type="hidden" name="showCompleted" value="false" id="showCompletedValue">
@@ -34,11 +38,14 @@
                 <input type="checkbox" id="showCompletedCheckbox" th:checked="${showCompleted}">
                 <span th:text="#{common.showCompleted}">完了したものも表示する</span>
             </label>
-            <button class="btn" type="submit" th:text="#{common.filter}">絞り込む</button>
-            <span class="order-links">
-                <a class="link" th:href="@{/todos(keyword=${keyword},category=${category},order='asc',showCompleted=${showCompleted},page=${page},trash=${trash})}" th:text="#{common.nearestDue}">期限が近い順</a>
-                <a class="link" th:href="@{/todos(keyword=${keyword},category=${category},order='desc',showCompleted=${showCompleted},page=${page},trash=${trash})}" th:text="#{common.farthestDue}">期限が遠い順</a>
-            </span>
+            <button class="btn" type="submit"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span th:text="#{common.filter}">絞り込む</span></button>
+            <label class="sort-field">
+                <span class="sr-only" th:text="#{common.sort}">並び替え</span>
+                <select class="form-input" name="order">
+                    <option value="asc" th:selected="${order == 'asc'}" th:text="#{common.nearestDue}">期限が近い順</option>
+                    <option value="desc" th:selected="${order == 'desc'}" th:text="#{common.farthestDue}">期限が遠い順</option>
+                </select>
+            </label>
         </form>
 
         <script>
@@ -48,30 +55,43 @@
             });
         </script>
 
-        <a class="btn" href="/todos/new" th:text="#{common.new}">新規登録</a>
-        <a class="btn sub" href="/calendar" th:text="#{common.viewMonth}">カレンダーで見る</a>
-        <a class="btn sub" href="/burndown" th:text="#{common.burndown}">バーンダウンチャート</a>
-        <a class="btn sub" th:if="${trash == 0}" href="/todos?trash=1" th:text="#{common.showDeleted}">削除したものを見る</a>
-        <a class="btn sub" th:if="${trash == 1}" href="/todos" th:text="#{common.backToNormal}">通常の一覧に戻る</a>
+        <div class="todo-primary-actions">
+            <a class="btn" href="/todos/new"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span th:text="#{common.new}">新規登録</span></a>
+            <a class="btn sub" href="/calendar"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4M17 3v4M3 9h18"></path></svg><span th:text="#{common.viewMonth}">カレンダーで見る</span></a>
+            <a class="btn sub" href="/burndown"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l3-4 3 2 5-7"></path></svg><span th:text="#{common.burndown}">バーンダウンチャート</span></a>
+            <a class="btn sub" th:if="${trash == 0}" href="/todos?trash=1"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg><span th:text="#{common.showDeleted}">削除したものを見る</span></a>
+            <a class="btn sub" th:if="${trash == 1}" href="/todos"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-4.9M19 5v5h-5"></path></svg><span th:text="#{common.backToNormal}">通常の一覧に戻る</span></a>
+        </div>
 
         <div class="quick-schedule-toolbar" th:if="${trash == 0}">
             <span id="selectedTodoCount">選択中: 0件</span>
             <select class="form-input" id="bulkScheduleTarget"><option value="scheduled" th:text="#{quickSchedule.scheduledDate}">実行予定日</option><option value="due" th:text="#{todo.dueDate}">期限</option></select>
-            <button class="link quick-schedule-choice" type="button" data-choice="today" th:text="#{quickSchedule.today}">今日</button>
-            <button class="link quick-schedule-choice" type="button" data-choice="tomorrow" th:text="#{quickSchedule.tomorrow}">明日</button>
-            <button class="link quick-schedule-choice" type="button" data-choice="dayAfterTomorrow" th:text="#{quickSchedule.dayAfterTomorrow}">明後日</button>
-            <button class="link quick-schedule-choice" type="button" data-choice="weekend" th:text="#{quickSchedule.weekend}">週末</button>
-            <button class="link quick-schedule-choice" type="button" data-choice="nextWeek" th:text="#{quickSchedule.nextWeek}">来週</button>
-            <button class="link quick-schedule-choice" type="button" data-choice="oneWeek" th:text="#{quickSchedule.oneWeek}">1週間後</button>
+            <button class="bulk-schedule-button quick-schedule-choice" type="button" data-choice="today" th:text="#{quickSchedule.today}">今日</button>
+            <button class="bulk-schedule-button quick-schedule-choice" type="button" data-choice="tomorrow" th:text="#{quickSchedule.tomorrow}">明日</button>
+            <button class="bulk-schedule-button quick-schedule-choice" type="button" data-choice="dayAfterTomorrow" th:text="#{quickSchedule.dayAfterTomorrow}">明後日</button>
+            <button class="bulk-schedule-button quick-schedule-choice" type="button" data-choice="weekend" th:text="#{quickSchedule.weekend}">週末</button>
+            <button class="bulk-schedule-button quick-schedule-choice" type="button" data-choice="nextWeek" th:text="#{quickSchedule.nextWeek}">来週</button>
+            <button class="bulk-schedule-button quick-schedule-choice" type="button" data-choice="oneWeek" th:text="#{quickSchedule.oneWeek}">1週間後</button>
             <input class="form-input" type="date" id="bulkScheduleDate">
-            <button class="link" type="button" id="bulkScheduleCustom" th:text="#{quickSchedule.custom}">任意の日付</button>
-            <button class="link" type="button" id="bulkScheduleNone" th:text="#{quickSchedule.none}">予定日なし</button>
-            <button class="link" type="button" id="undoSchedule" hidden th:text="#{quickSchedule.undo}">取り消す</button>
+            <button class="bulk-schedule-button" type="button" id="bulkScheduleCustom" th:text="#{quickSchedule.custom}">任意の日付</button>
+            <button class="bulk-schedule-button" type="button" id="bulkScheduleNone" th:text="#{quickSchedule.none}">予定日なし</button>
+            <button class="bulk-schedule-button" type="button" id="undoSchedule" hidden th:text="#{quickSchedule.undo}">取り消す</button>
         </div>
 
         <p th:if="${#lists.isEmpty(todos)}" th:text="#{common.noTodos}">まだ1件も登録されていません</p>
 
-        <table class="todo-table" th:unless="${#lists.isEmpty(todos)}">
+        <div class="todo-table-wrapper" th:unless="${#lists.isEmpty(todos)}">
+        <table class="todo-table">
+            <colgroup>
+                <col class="todo-col-select">
+                <col class="todo-col-title">
+                <col class="todo-col-category">
+                <col class="todo-col-priority">
+                <col class="todo-col-date">
+                <col class="todo-col-time-block">
+                <col class="todo-col-status">
+                <col class="todo-col-actions">
+            </colgroup>
             <thead>
                 <tr>
                     <th th:text="#{quickSchedule.select}">選択</th>
@@ -81,7 +101,7 @@
                     <th th:text="#{todo.dueDate}">期限</th>
                     <th th:text="#{timeBlock.title}">タイムブロック</th>
                     <th th:text="#{todo.completed}">状態</th>
-                    <th th:text="#{common.filter}">操作</th>
+                    <th th:text="#{common.actions}">操作</th>
                 </tr>
             </thead>
             <tbody>
@@ -112,13 +132,11 @@
                     <td>
                         <div th:if="${trash == 0}">
                             <div class="timer-controls" th:attr="data-todo-id=${todo.id},data-status=${todo.timerStatus},data-started-at=${todo.timerStartedAt},data-actual-seconds=${todo.actualSeconds}">
-                                <button class="link timer-button" type="button" data-action="start" th:if="${todo.timerStatus == null or todo.timerStatus == 'IDLE' or todo.timerStatus == 'STOPPED'}" th:text="#{timeBlock.start}">開始</button>
-                                <button class="link timer-button" type="button" data-action="pause" th:if="${todo.timerStatus == 'RUNNING'}" th:text="#{timeBlock.pause}">一時停止</button>
-                                <button class="link timer-button" type="button" data-action="resume" th:if="${todo.timerStatus == 'PAUSED'}" th:text="#{timeBlock.resume}">再開</button>
-                                <button class="link timer-button" type="button" data-action="stop" th:if="${todo.timerStatus == 'RUNNING' or todo.timerStatus == 'PAUSED'}" th:text="#{timeBlock.stop}">終了</button>
-                                <span th:text="#{timeBlock.actual}">実績</span>
-                                <span class="timer-actual" th:text="${todo.actualSeconds == null ? 0 : todo.actualSeconds}">0:00:00</span>
-                                <span th:if="${todo.plannedMinutes != null}" th:text="| / ${todo.plannedMinutes} #{timeBlock.minutes}|"> / 30 分</span>
+                                <button class="icon-button timer-button" type="button" data-action="start" th:if="${todo.timerStatus == null or todo.timerStatus == 'IDLE' or todo.timerStatus == 'STOPPED'}" th:attr="aria-label=#{timeBlock.start},title=#{timeBlock.start}"><svg class="icon-svg icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg></button>
+                                <button class="icon-button timer-button" type="button" data-action="pause" th:if="${todo.timerStatus == 'RUNNING'}" th:attr="aria-label=#{timeBlock.pause},title=#{timeBlock.pause}"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg></button>
+                                <button class="icon-button timer-button" type="button" data-action="resume" th:if="${todo.timerStatus == 'PAUSED'}" th:attr="aria-label=#{timeBlock.resume},title=#{timeBlock.resume}"><svg class="icon-svg icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg></button>
+                                <button class="icon-button timer-button" type="button" data-action="stop" th:if="${todo.timerStatus == 'RUNNING' or todo.timerStatus == 'PAUSED'}" th:attr="aria-label=#{timeBlock.stop},title=#{timeBlock.stop}"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"></rect></svg></button>
+                                <span class="timer-meta"><span th:text="#{timeBlock.actual}">実績</span> <span class="timer-actual" th:text="${todo.actualSeconds == null ? 0 : todo.actualSeconds}">0:00:00</span><span th:if="${todo.plannedMinutes != null}" th:text="| / ${todo.plannedMinutes} #{timeBlock.minutes}|"> / 30 分</span></span>
                             </div>
                             <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
                                 <input type="hidden" name="keyword" th:value="${keyword}">
@@ -127,11 +145,10 @@
                                 <input type="hidden" name="showCompleted" th:value="${showCompleted}">
                                 <input type="hidden" name="page" th:value="${page}">
                                 <input type="hidden" name="trash" th:value="${trash}">
-                                <button class="link" type="submit"
-                                        th:text="${todo.pinned ? #messages.msg('todo.action.unpin') : #messages.msg('todo.action.pin')}"></button>
+                                <button class="icon-button" type="submit" th:attr="aria-label=${todo.pinned ? #messages.msg('todo.action.unpin') : #messages.msg('todo.action.pin')},title=${todo.pinned ? #messages.msg('todo.action.unpin') : #messages.msg('todo.action.pin')}"><svg class="icon-svg icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"></path></svg></button>
                             </form>
-                            <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}" th:text="#{todo.action.edit}">編集</a>
-                            <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}" th:text="#{todo.action.delete}">削除</a>
+                            <a class="icon-button" th:href="@{/todos/{id}/edit(id=${todo.id})}" th:attr="aria-label=#{todo.action.edit},title=#{todo.action.edit}"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11-11-3.8-3.8zM13.8 6.2l3.8 3.8"></path></svg></a>
+                            <a class="icon-button" th:href="@{/todos/{id}/delete(id=${todo.id})}" th:attr="aria-label=#{todo.action.delete},title=#{todo.action.delete}"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg></a>
                         </div>
                         <form th:if="${trash == 1}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
                             <button class="link" type="submit" th:text="#{common.restore}">戻す</button>
@@ -140,6 +157,7 @@
                 </tr>
             </tbody>
         </table>
+        </div>
         <div id="quickScheduleMenu" class="quick-schedule-menu" hidden>
             <select class="form-input" id="quickScheduleTarget"><option value="scheduled" th:text="#{quickSchedule.scheduledDate}">実行予定日</option><option value="due" th:text="#{todo.dueDate}">期限</option></select>
             <button class="link quick-schedule-choice" type="button" data-choice="today" th:text="#{quickSchedule.today}">今日</button>
@@ -247,11 +265,16 @@
                 window.alert('予定を変更できませんでした。');
             }
         }
-        document.querySelectorAll('.todo-select').forEach((checkbox) => checkbox.addEventListener('change', () => {
+        function updateBulkScheduleState() {
             const count = document.querySelectorAll('.todo-select:checked').length;
             const label = document.querySelector('#selectedTodoCount');
             if (label) label.textContent = `選択中: ${count}件`;
-        }));
+            document.querySelectorAll('.quick-schedule-toolbar .bulk-schedule-button').forEach((button) => {
+                button.disabled = count === 0;
+            });
+        }
+        document.querySelectorAll('.todo-select').forEach((checkbox) => checkbox.addEventListener('change', updateBulkScheduleState));
+        updateBulkScheduleState();
         document.querySelectorAll('.quick-schedule-trigger').forEach((trigger) => trigger.addEventListener('click', () => {
             activeScheduleRows = [trigger.closest('tr')];
             document.querySelector('#quickScheduleTarget').value = trigger.dataset.target;
