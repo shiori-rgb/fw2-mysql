@@ -40,10 +40,25 @@ public class SettingsController {
     }
 
     @PostMapping("/settings/labs")
-    public String saveLabs(@ModelAttribute("labsSettings") LabsSettings settings, RedirectAttributes redirect) {
+    public String saveLabs(@ModelAttribute("labsSettings") LabsSettings settings,
+            @RequestParam(name = "analysisEnabled", required = false) List<String> analysisEnabled,
+            @RequestParam(name = "focusEnabled", required = false) List<String> focusEnabled,
+            @RequestParam(name = "gamificationEnabled", required = false) List<String> gamificationEnabled,
+            @RequestParam(name = "weeklyReviewEnabled", required = false) List<String> weeklyReviewEnabled,
+            RedirectAttributes redirect) {
+        // The form sends a hidden false value plus true when a checkbox is checked.
+        // Treat any true value as enabled so the setting cannot revert after saving.
+        settings.setAnalysisEnabled(hasTrue(analysisEnabled));
+        settings.setFocusEnabled(hasTrue(focusEnabled));
+        settings.setGamificationEnabled(hasTrue(gamificationEnabled));
+        settings.setWeeklyReviewEnabled(hasTrue(weeklyReviewEnabled));
         labsService.saveSettings(settings);
         redirect.addFlashAttribute("settingsSaved", true);
         return "redirect:/settings#labs";
+    }
+
+    private boolean hasTrue(List<String> values) {
+        return values != null && values.stream().anyMatch("true"::equalsIgnoreCase);
     }
 
     @PostMapping("/settings/general")

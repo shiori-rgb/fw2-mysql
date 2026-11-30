@@ -1206,3 +1206,12 @@ body.sidebar-collapsed .container {
 .labs-bars { display:grid; gap:8px; }
 .labs-bars > div { display:grid; grid-template-columns:100px 1fr 55px; align-items:center; gap:8px; }
 .labs-bars i { display:block; height:12px; background:var(--theme-main); border-radius:6px; min-width:2px; }
+
+/* Labsの各機能は、表示と非表示を何度でも切り替えられる */
+.labs-section-toggle {
+    display: block;
+    margin: 10px 0 16px auto;
+}
+.settings-panel.is-collapsed > :not(h2):not(.labs-section-toggle) {
+    display: none;
+}

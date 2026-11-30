@@ -50,5 +50,5 @@
   charts.push(new Chart(document.getElementById('categoryChart'),{type:'bar',data:{labels:categories.map(x=>x.label),datasets:[{label:'分',data:categories.map(x=>x.value),backgroundColor:c.main}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y'}}));
   const box=document.getElementById('heatmap'); box.innerHTML=''; const max=Math.max(1,...heat.map(x=>x.value)); for(let d=1;d<=7;d++){for(let h=0;h<24;h++){const x=heat.find(v=>v.day===d&&v.hour===h);const cell=document.createElement('span');cell.className='productivity-heat-cell';cell.title=`${d}, ${h}:00 (${x?x.value:0})`;cell.style.opacity=String(0.15+(x?x.value/max:0)*0.85);box.appendChild(cell);}}
  } draw(); window.addEventListener('themechange',draw);
-</script><script src="/js/theme.js" defer></script><script src="/js/sidebar.js" defer></script>
+</script><script src="/js/theme.js" defer></script><script src="/js/sidebar.js?v=3" defer></script>
 </body></html>

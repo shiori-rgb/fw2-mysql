@@ -13,10 +13,12 @@ public class SidebarController {
 
     private final TodoService todoService;
     private final ProjectService projectService;
+    private final LabsService labsService;
 
-    public SidebarController(TodoService todoService, ProjectService projectService) {
+    public SidebarController(TodoService todoService, ProjectService projectService, LabsService labsService) {
         this.todoService = todoService;
         this.projectService = projectService;
+        this.labsService = labsService;
     }
 
     @GetMapping("/api/sidebar/counts")
@@ -40,6 +42,15 @@ public class SidebarController {
     @GetMapping("/api/sidebar/projects")
     public List<Project> projects() {
         return projectService.findActive();
+    }
+
+    @GetMapping("/api/sidebar/labs")
+    public boolean labsEnabled() {
+        LabsSettings settings = labsService.settings();
+        return Boolean.TRUE.equals(settings.getAnalysisEnabled())
+                || Boolean.TRUE.equals(settings.getFocusEnabled())
+                || Boolean.TRUE.equals(settings.getGamificationEnabled())
+                || Boolean.TRUE.equals(settings.getWeeklyReviewEnabled());
     }
 
     private int incomplete(LocalDate from, LocalDate to) {
