@@ -1041,6 +1041,8 @@ body.sidebar-collapsed .container {
 .settings-panel--planned { color:var(--theme-muted); }
 .settings-panel--collapsible { display:none; }
 .settings-panel--collapsible.is-visible { display:block; }
+.settings-panel-close { display:block; margin:16px 0 0 auto; border:1px solid var(--theme-border); border-radius:6px; padding:6px 14px; background:transparent; color:var(--theme-muted); cursor:pointer; }
+.settings-panel-close:hover { color:var(--theme-text); border-color:var(--theme-main); }
 .settings-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .settings-form label { display:flex; flex-direction:column; gap:5px; margin:10px 0; color:var(--theme-text); }
 .settings-toggle { display:flex !important; flex-direction:row !important; align-items:center; gap:8px !important; }
