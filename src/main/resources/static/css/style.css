@@ -795,7 +795,7 @@ summary:focus-visible {
 }
 
 .todo-table form .link {
-    color: var(--theme-text) !important;
+    color: var(--theme-page-bg) !important;
 }
 
 .todo-table td:last-child > div {
