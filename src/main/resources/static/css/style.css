@@ -1423,14 +1423,141 @@ body.sidebar-collapsed .pagination {
 .automation-ifthen h2 { margin-top:0; color:var(--theme-main); }
 .automation-history { margin:8px 0; padding-left:20px; }
 @media (max-width:700px) { .automation-ifthen { grid-template-columns:1fr; } }
-.settings-sections { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:20px 0; }
-.settings-section-card { display:flex; flex-direction:column; gap:4px; min-height:120px; padding:16px; border:1px solid var(--theme-border); border-radius:10px; background:var(--theme-card-bg); color:var(--theme-text); text-decoration:none; }
-.settings-feature-button { width:100%; text-align:left; font:inherit; cursor:pointer; }
-.settings-feature-button strong { font-weight:700; }
-.settings-feature-button[aria-expanded="true"] { border-color:var(--theme-main); box-shadow:0 0 0 2px color-mix(in srgb, var(--theme-main) 18%, transparent); }
-.settings-section-card:hover { border-color:var(--theme-main); background:var(--theme-table-header); }
-.settings-section-card small, .settings-help { color:var(--theme-muted); }
-.settings-section-icon { color:var(--theme-main); font-size:24px; }
+.settings-page {
+    max-width: 1100px;
+    padding-top: 42px;
+}
+
+body.has-sidebar .settings-page {
+    width: min(1100px, calc(100vw - 300px));
+    margin-left: calc(252px + max(24px, (100vw - 252px - 1100px) / 2));
+    margin-right: auto;
+}
+
+body.sidebar-collapsed .settings-page {
+    width: min(1100px, calc(100vw - 120px));
+    margin-left: calc(72px + max(24px, (100vw - 72px - 1100px) / 2));
+    margin-right: auto;
+}
+
+.settings-page-intro {
+    margin: -8px 0 28px;
+    color: var(--theme-muted);
+    font-size: 15px;
+}
+
+.settings-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0 0 30px;
+}
+
+.settings-section-card {
+    --settings-accent: var(--theme-main);
+    display: flex;
+    min-height: 240px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--theme-border);
+    border-radius: 18px;
+    background: var(--theme-card-bg);
+    color: var(--theme-text);
+    text-align: left;
+    text-decoration: none;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.settings-section-card--general { --settings-accent: color-mix(in srgb, var(--theme-main) 68%, #a98362 32%); }
+.settings-section-card--automation { --settings-accent: color-mix(in srgb, var(--theme-main) 42%, #d5ad43 58%); }
+.settings-section-card--labs { --settings-accent: color-mix(in srgb, var(--theme-main) 48%, #9b82c4 52%); }
+.settings-section-card--data { --settings-accent: color-mix(in srgb, var(--theme-main) 48%, #6ba47a 52%); }
+
+.settings-feature-button {
+    width: 100%;
+    appearance: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.settings-section-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 56px;
+}
+
+.settings-section-icon {
+    display: inline-flex;
+    width: 54px;
+    height: 54px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--settings-accent) 16%, var(--theme-card-bg));
+    color: var(--settings-accent);
+}
+
+.settings-section-icon svg {
+    width: 27px;
+    height: 27px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.settings-section-arrow {
+    color: var(--theme-muted);
+    font-size: 22px;
+    line-height: 1;
+    transition: color .18s ease, transform .18s ease;
+}
+
+.settings-section-card strong {
+    font-size: 19px;
+    line-height: 1.35;
+}
+
+.settings-section-card small {
+    min-height: 2.7em;
+    color: var(--theme-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.settings-section-divider {
+    width: 100%;
+    height: 1px;
+    margin: 2px 0 0;
+    background: var(--theme-border);
+}
+
+.settings-section-features {
+    color: var(--theme-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.settings-section-card:hover,
+.settings-section-card:focus-visible,
+.settings-section-card[aria-expanded="true"] {
+    border-color: var(--settings-accent);
+    background: color-mix(in srgb, var(--theme-table-header) 45%, var(--theme-card-bg));
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--theme-text) 10%, transparent);
+    outline: none;
+    transform: translateY(-2px);
+}
+
+.settings-section-card:hover .settings-section-arrow,
+.settings-section-card:focus-visible .settings-section-arrow {
+    color: var(--settings-accent);
+    transform: translateX(3px);
+}
+
+.settings-help { color: var(--theme-muted); }
 .settings-panel { scroll-margin-top:20px; margin:20px 0; padding:20px; border:1px solid var(--theme-border); border-radius:10px; background:var(--theme-card-bg); }
 .settings-panel h2 { margin-top:0; }
 .settings-panel--planned { color:var(--theme-muted); }
@@ -1442,7 +1569,43 @@ body.sidebar-collapsed .pagination {
 .settings-form label { display:flex; flex-direction:column; gap:5px; margin:10px 0; color:var(--theme-text); }
 .settings-toggle { display:flex !important; flex-direction:row !important; align-items:center; gap:8px !important; }
 .settings-form h3 { margin:24px 0 4px; }
-@media (max-width:800px) { .settings-sections { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1100px) and (min-width: 761px) {
+    body.has-sidebar .settings-page,
+    body.sidebar-collapsed .settings-page {
+        width: calc(100vw - 320px);
+        margin-left: 276px;
+        margin-right: 24px;
+    }
+
+    body.sidebar-collapsed .settings-page {
+        width: calc(100vw - 120px);
+        margin-left: 72px;
+        margin-right: 24px;
+    }
+}
+
+@media (max-width: 760px) {
+    body.has-sidebar .settings-page,
+    body.sidebar-collapsed .settings-page {
+        width: 100%;
+        margin: 0;
+    }
+
+    .settings-page {
+        padding-top: 28px;
+    }
+
+    .settings-sections {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .settings-section-card {
+        min-height: 0;
+        padding: 18px;
+        border-radius: 14px;
+    }
+}
 @media (max-width:600px) { .settings-form-grid { grid-template-columns:1fr; } }
 @media (max-width:700px) { .productivity-charts { grid-template-columns:1fr; } .productivity-controls .form-input { max-width:100%; } }
 
