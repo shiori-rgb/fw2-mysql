@@ -126,7 +126,7 @@
                         <span class="timer-summary" th:if="${todo.actualSeconds != null}">
                             <span th:text="#{timeBlock.actual}">実績</span>
                             <span class="timer-actual" th:text="${todo.actualSeconds}">0:00:00</span>
-                            <span th:if="${todo.plannedMinutes != null}" th:text="| / ${todo.plannedMinutes} #{timeBlock.minutes}|"> / 30 分</span>
+                            <span class="timer-planned" th:if="${todo.plannedMinutes != null}" th:text="| / ${todo.plannedMinutes} #{timeBlock.minutes}|"> / 30 分</span>
                         </span>
                     </td>
                     <td>

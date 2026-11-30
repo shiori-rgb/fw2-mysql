@@ -471,6 +471,20 @@ body.sidebar-collapsed .container {
     background: var(--theme-overdue-bg);
 }
 
+.todo-row--overdue td {
+    background: var(--theme-overdue-bg);
+}
+
+.todo-row--overdue td:nth-child(5),
+.todo-row--overdue td:nth-child(5) .quick-schedule-trigger {
+    color: var(--theme-error);
+    font-weight: 700;
+}
+
+.todo-row--overdue .todo-priority-mark {
+    color: var(--theme-error);
+}
+
 .todo-priority-mark {
     margin-left: 4px;
     color: var(--theme-warning);
@@ -695,10 +709,23 @@ body.sidebar-collapsed .container {
 
 .timer-summary {
     display: block;
+    max-width: 100%;
     margin-top: 5px;
     color: var(--theme-muted);
     font-size: 12px;
     line-height: 1.3;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.todo-table td:nth-child(6) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.timer-summary .timer-planned {
+    display: block;
+    margin-top: 2px;
 }
 
 .todo-table tr[data-completed="true"] .timer-summary {
