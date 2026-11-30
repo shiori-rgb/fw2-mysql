@@ -34,16 +34,18 @@ public class DataManagementService {
     private final ProjectMapper projectMapper;
     private final AutomationRuleMapper ruleMapper;
     private final AppSettingsService settingsService;
+    private final LabsMapper labsMapper;
     private final ObjectMapper objectMapper;
     private volatile LocalDateTime lastBackupAt;
     private volatile byte[] lastSafetyBackup;
 
     public DataManagementService(TodoMapper todoMapper, ProjectMapper projectMapper, AutomationRuleMapper ruleMapper,
-            AppSettingsService settingsService) {
+            AppSettingsService settingsService, LabsMapper labsMapper) {
         this.todoMapper = todoMapper;
         this.projectMapper = projectMapper;
         this.ruleMapper = ruleMapper;
         this.settingsService = settingsService;
+        this.labsMapper = labsMapper;
         this.objectMapper = new ObjectMapper().findAndRegisterModules();
     }
 
@@ -100,6 +102,8 @@ public class DataManagementService {
         data.put("todos", todoMapper.findAllForData()); data.put("projects", projectMapper.findAllForData());
         data.put("sections", projectMapper.findAllSectionsForData()); data.put("settings", settingsService.get());
         data.put("automationRules", ruleMapper.findAllForData());
+        data.put("labsSettings", labsMapper.findSettingsForBackup()); data.put("labsProfiles", labsMapper.findProfilesForBackup());
+        data.put("labsBadges", labsMapper.findBadgesForBackup()); data.put("labsCompletionTodoIds", labsMapper.findCompletionTodoIds());
         return data;
     }
 
@@ -166,19 +170,23 @@ public class DataManagementService {
         if (!BACKUP_VERSION.equals(String.valueOf(root.get("version")))) throw new IllegalArgumentException("対応していないバックアップバージョンです。");
         lastSafetyBackup = objectMapper.writeValueAsBytes(backupData());
         // The transaction rolls all changes back if any table fails during restoration.
-        ruleMapper.deleteAllRuns(); ruleMapper.deleteAllRules(); todoMapper.deleteAllData(); projectMapper.deleteAllSections(); projectMapper.deleteAllProjects();
+        ruleMapper.deleteAllRuns(); ruleMapper.deleteAllRules(); labsMapper.deleteBadges(); labsMapper.deleteCompletions(); todoMapper.deleteAllData(); projectMapper.deleteAllSections(); projectMapper.deleteAllProjects();
         for (JsonNode n : objectMapper.valueToTree(root.get("projects"))) projectMapper.insertForRestore(objectMapper.treeToValue(n, Project.class));
         for (JsonNode n : objectMapper.valueToTree(root.get("sections"))) projectMapper.insertSectionForRestore(objectMapper.treeToValue(n, ProjectSection.class));
         for (JsonNode n : objectMapper.valueToTree(root.get("todos"))) todoMapper.insertForRestore(objectMapper.treeToValue(n, Todo.class));
         if (root.get("settings") != null) settingsService.save(objectMapper.convertValue(root.get("settings"), AppSettings.class));
         for (JsonNode n : objectMapper.valueToTree(root.get("automationRules"))) ruleMapper.insertForRestore(objectMapper.treeToValue(n, AutomationRule.class));
+        for (JsonNode n : arrayNode(root.get("labsSettings"))) labsMapper.restoreSettings(objectMapper.treeToValue(n, LabsSettings.class));
+        for (JsonNode n : arrayNode(root.get("labsProfiles"))) labsMapper.restoreProfile(objectMapper.treeToValue(n, LabsProfile.class));
+        for (JsonNode n : arrayNode(root.get("labsBadges"))) labsMapper.restoreBadge(objectMapper.treeToValue(n, LabsBadge.class));
+        for (JsonNode n : arrayNode(root.get("labsCompletionTodoIds"))) labsMapper.restoreCompletion(n.asLong());
         lastBackupAt = LocalDateTime.now();
     }
 
     @Transactional public int deleteCompleted() { return todoMapper.deleteCompleted(); }
     @Transactional public int deleteCompletedBefore(LocalDate before) { return todoMapper.deleteCompletedBefore(before); }
     @Transactional public void deleteAll() { todoMapper.deleteAllData(); }
-    @Transactional public void resetAll() { ruleMapper.deleteAllRuns(); ruleMapper.deleteAllRules(); todoMapper.deleteAllData(); projectMapper.deleteAllSections(); projectMapper.deleteAllProjects(); settingsService.save(new AppSettings()); }
+    @Transactional public void resetAll() { ruleMapper.deleteAllRuns(); ruleMapper.deleteAllRules(); labsMapper.deleteBadges(); labsMapper.deleteCompletions(); todoMapper.deleteAllData(); projectMapper.deleteAllSections(); projectMapper.deleteAllProjects(); settingsService.save(new AppSettings()); }
 
     private boolean sameTask(Todo a, Todo b) { return Objects.equals(a.getTitle(), b.getTitle()) && Objects.equals(a.getCategory(), b.getCategory()) && Objects.equals(a.getDueDate(), b.getDueDate()); }
     private String csvCell(String s) { String v = s == null || "null".equals(s) ? "" : s; return "\"" + v.replace("\"", "\"\"") + "\""; }
@@ -188,5 +196,9 @@ public class DataManagementService {
     private Long longValue(List<String> v, int i) { try { return value(v, i) == null ? null : Long.valueOf(value(v, i)); } catch (NumberFormatException e) { throw new IllegalArgumentException("ID項目が不正です。"); } }
     private LocalDate date(String s) { return s == null ? null : LocalDate.parse(s); }
     private LocalDateTime dateTime(String s) { return s == null ? null : LocalDateTime.parse(s); }
+    private JsonNode arrayNode(Object value) {
+        JsonNode node = objectMapper.valueToTree(value);
+        return node == null || node.isNull() || !node.isArray() ? objectMapper.createArrayNode() : node;
+    }
     private List<String> parseCsvLine(String line) { List<String> out = new ArrayList<>(); StringBuilder b = new StringBuilder(); boolean q = false; for (int i=0;i<line.length();i++) { char c=line.charAt(i); if(c=='\"' && i+1<line.length() && line.charAt(i+1)=='\"'){b.append('\"');i++;} else if(c=='\"') q=!q; else if(c==','&&!q){out.add(b.toString());b.setLength(0);} else b.append(c); } out.add(b.toString()); return out; }
 }

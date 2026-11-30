@@ -12,8 +12,8 @@
         <a class="settings-section-card" href="#general"><span class="settings-section-icon">⚙</span><strong th:text="#{settings.general.title}">一般設定・通知</strong><small th:text="#{settings.general.summary}">アプリの基本動作と通知</small></a>
         <a class="settings-section-card settings-section-card--planned" href="#integrations"><span class="settings-section-icon">↗</span><strong th:text="#{settings.integrations.title}">外部サービス連携</strong><small th:text="#{settings.planned}">段階的に実装予定</small></a>
         <a class="settings-section-card" href="/automation"><span class="settings-section-icon">⚡</span><strong th:text="#{settings.automation.title}">自動化ルール</strong><small th:text="#{settings.automation.summary}">条件と処理を自動化</small></a>
-        <a class="settings-section-card settings-section-card--planned" href="#labs"><span class="settings-section-icon">✦</span><strong th:text="#{settings.labs.title}">実験室（Labs）</strong><small th:text="#{settings.planned}">段階的に実装予定</small></a>
-        <a class="settings-section-card" href="#data"><span class="settings-section-icon">▣</span><strong th:text="#{settings.data.title}">データ管理</strong><small>CSV／JSONのエクスポート・インポート・バックアップ</small></a>
+        <button class="settings-section-card settings-feature-button" type="button" data-settings-target="labs" aria-expanded="false"><span class="settings-section-icon">✦</span><strong>Labs</strong><small>実験室の機能を表示</small></button>
+        <button class="settings-section-card settings-feature-button" type="button" data-settings-target="data" aria-expanded="false"><span class="settings-section-icon">▣</span><strong th:text="#{settings.data.title}">データ管理</strong><small>CSV／JSONのエクスポート・インポート・バックアップ</small></button>
     </nav>
 
     <section id="general" class="settings-panel">
@@ -43,8 +43,24 @@
         </form>
     </section>
     <section id="integrations" class="settings-panel settings-panel--planned"><h2 th:text="#{settings.integrations.title}">外部サービス連携</h2><p th:text="#{settings.plannedDetail}">準備中</p></section>
-    <section id="labs" class="settings-panel settings-panel--planned"><h2 th:text="#{settings.labs.title}">Labs</h2><p th:text="#{settings.plannedDetail}">準備中</p></section>
-    <section id="data" class="settings-panel">
+    <section id="labs" class="settings-panel settings-panel--collapsible">
+        <h2 th:text="#{settings.labs.title}">実験室（Labs）</h2>
+        <p class="settings-help">試験的な機能を個別に有効化できます。無効化しても記録済みのデータは保持されます。</p>
+        <form method="post" action="/settings/labs" class="settings-form">
+            <label class="settings-toggle"><input type="hidden" name="analysisEnabled" value="false"><input type="checkbox" name="analysisEnabled" value="true" th:checked="${labsSettings.analysisEnabled}"><span>タスク分析・優先順位提案</span></label>
+            <p class="settings-help">期限、優先度、期限超過日数、未完了期間、予定作業時間から今日取り組むタスクを提案します。</p>
+            <label class="settings-toggle"><input type="hidden" name="focusEnabled" value="false"><input id="focusEnabled" type="checkbox" name="focusEnabled" value="true" th:checked="${labsSettings.focusEnabled}"><span>集中モード</span></label>
+            <p class="settings-help">選択したタスクだけを表示し、作業25分・休憩5分を初期値とするタイマーを利用できます。</p>
+            <div id="focusTimeOptions" class="settings-form-grid labs-focus-time-options"><label><span>作業時間（分）</span><input class="form-input" type="number" min="1" max="240" name="focusWorkMinutes" th:value="${labsSettings.focusWorkMinutes}"></label><label><span>休憩時間（分）</span><input class="form-input" type="number" min="1" max="120" name="focusBreakMinutes" th:value="${labsSettings.focusBreakMinutes}"></label></div>
+            <label class="settings-toggle"><input type="hidden" name="gamificationEnabled" value="false"><input type="checkbox" name="gamificationEnabled" value="true" th:checked="${labsSettings.gamificationEnabled}"><span>ゲーミフィケーション</span></label>
+            <p class="settings-help">タスク完了で経験値、レベル、連続達成日数、称号・バッジを記録します。</p>
+            <label class="settings-toggle"><input type="hidden" name="weeklyReviewEnabled" value="false"><input type="checkbox" name="weeklyReviewEnabled" value="true" th:checked="${labsSettings.weeklyReviewEnabled}"><span>週間振り返り</span></label>
+            <p class="settings-help">月曜日から日曜日までの完了数、完了率、作業時間、曜日別の傾向と改善提案を表示します。</p>
+            <button class="btn" type="submit" th:text="#{common.save}">保存</button>
+        </form>
+        <div class="settings-actions"><a class="btn" href="/labs">Labsを開く</a></div>
+    </section>
+    <section id="data" class="settings-panel settings-panel--collapsible">
         <h2>データ管理</h2>
         <p class="settings-help">タスクやアプリ設定を安全に保存・復元できます。機密情報はバックアップに含まれません。</p>
         <p class="flash" th:if="${dataMessage}" th:text="${dataMessage}"></p>
@@ -66,6 +82,9 @@ async function previewFile(input, url, target, format) { input.addEventListener(
 document.getElementById('exportButton').addEventListener('click', () => { window.location.href = `/settings/data/export?format=${encodeURIComponent(document.getElementById('exportFormat').value)}`; });
 previewFile(document.getElementById('importFile'), '/settings/data/import/preview', 'importPreview', d => `プレビュー: ${d.count}件（先頭${d.items.length}件）`);
 previewFile(document.getElementById('restoreFile'), '/settings/data/restore/preview', 'restorePreview', d => `バックアップ: Todo ${d.todos}件 / プロジェクト ${d.projects}件 / 自動化ルール ${d.automationRules}件`);
+document.querySelectorAll('.settings-feature-button').forEach(button => { button.addEventListener('click', () => { const target=document.getElementById(button.dataset.settingsTarget); document.querySelectorAll('.settings-panel--collapsible').forEach(panel => panel.classList.remove('is-visible')); document.querySelectorAll('.settings-feature-button').forEach(item => item.setAttribute('aria-expanded','false')); target.classList.add('is-visible'); button.setAttribute('aria-expanded','true'); target.scrollIntoView({behavior:'smooth', block:'start'}); history.replaceState(null,'','#'+target.id); }); });
+const focusToggle=document.getElementById('focusEnabled'); const focusOptions=document.getElementById('focusTimeOptions'); function updateFocusOptions(){ focusOptions.classList.toggle('is-enabled', focusToggle.checked); } if(focusToggle){ focusToggle.addEventListener('change', updateFocusOptions); updateFocusOptions(); }
+const initialTarget=window.location.hash.replace('#',''); if(initialTarget){ const button=document.querySelector(`[data-settings-target="${initialTarget}"]`); if(button) button.click(); }
 document.getElementById('notificationPermission').addEventListener('click', function () { const s=document.getElementById('notificationStatus'); if (!('Notification' in window)) { s.textContent='このブラウザは通知に対応していません。'; return; } Notification.requestPermission().then(p => { s.textContent=p==='granted'?'ブラウザ通知が許可されました。':'通知は許可されませんでした。アプリはそのまま利用できます。'; }); });
 </script><script src="/js/theme.js" defer></script><script src="/js/sidebar.js" defer></script>
 </body></html>

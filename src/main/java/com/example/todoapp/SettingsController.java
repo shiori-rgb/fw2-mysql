@@ -27,14 +27,23 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SettingsController {
     private final AppSettingsService service;
     private final DataManagementService dataService;
+    private final LabsService labsService;
 
-    public SettingsController(AppSettingsService service, DataManagementService dataService) { this.service = service; this.dataService = dataService; }
+    public SettingsController(AppSettingsService service, DataManagementService dataService, LabsService labsService) { this.service = service; this.dataService = dataService; this.labsService = labsService; }
 
     @GetMapping("/settings")
     public String settings(Model model) {
         model.addAttribute("settings", service.get());
         model.addAttribute("dataUsage", dataService.usage());
+        model.addAttribute("labsSettings", labsService.settings());
         return "settings";
+    }
+
+    @PostMapping("/settings/labs")
+    public String saveLabs(@ModelAttribute("labsSettings") LabsSettings settings, RedirectAttributes redirect) {
+        labsService.saveSettings(settings);
+        redirect.addFlashAttribute("settingsSaved", true);
+        return "redirect:/settings#labs";
     }
 
     @PostMapping("/settings/general")

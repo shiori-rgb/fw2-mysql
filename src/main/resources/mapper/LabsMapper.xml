@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.todoapp.LabsMapper">
+  <select id="findSettings" resultType="com.example.todoapp.LabsSettings">SELECT id,analysis_enabled,focus_enabled,gamification_enabled,weekly_review_enabled,focus_work_minutes,focus_break_minutes FROM labs_settings WHERE id=1</select>
+  <insert id="insertSettings">INSERT INTO labs_settings (id,analysis_enabled,focus_enabled,gamification_enabled,weekly_review_enabled,focus_work_minutes,focus_break_minutes) VALUES (1,#{analysisEnabled},#{focusEnabled},#{gamificationEnabled},#{weeklyReviewEnabled},#{focusWorkMinutes},#{focusBreakMinutes})</insert>
+  <update id="updateSettings">UPDATE labs_settings SET analysis_enabled=#{analysisEnabled},focus_enabled=#{focusEnabled},gamification_enabled=#{gamificationEnabled},weekly_review_enabled=#{weeklyReviewEnabled},focus_work_minutes=#{focusWorkMinutes},focus_break_minutes=#{focusBreakMinutes} WHERE id=1</update>
+  <select id="findProfile" resultType="com.example.todoapp.LabsProfile">SELECT id,experience,level,streak_days,last_completed_date FROM labs_profiles WHERE id=1</select>
+  <insert id="insertProfile">INSERT INTO labs_profiles (id,experience,level,streak_days,last_completed_date) VALUES (1,#{experience},#{level},#{streakDays},#{lastCompletedDate})</insert>
+  <update id="updateProfile">UPDATE labs_profiles SET experience=#{experience},level=#{level},streak_days=#{streakDays},last_completed_date=#{lastCompletedDate} WHERE id=1</update>
+  <select id="findBadges" resultType="com.example.todoapp.LabsBadge">SELECT id,badge_key,earned_at FROM labs_badges ORDER BY earned_at</select>
+  <insert id="insertBadge">INSERT IGNORE INTO labs_badges (badge_key) VALUES (#{badgeKey})</insert>
+  <select id="countCompletion" resultType="int">SELECT COUNT(*) FROM labs_completion_events WHERE todo_id=#{todoId}</select>
+  <select id="countCompletions" resultType="long">SELECT COUNT(*) FROM labs_completion_events</select>
+  <insert id="insertCompletion">INSERT IGNORE INTO labs_completion_events (todo_id) VALUES (#{todoId})</insert>
+  <select id="findSettingsForBackup" resultType="com.example.todoapp.LabsSettings">SELECT id,analysis_enabled,focus_enabled,gamification_enabled,weekly_review_enabled,focus_work_minutes,focus_break_minutes FROM labs_settings</select>
+  <select id="findProfilesForBackup" resultType="com.example.todoapp.LabsProfile">SELECT id,experience,level,streak_days,last_completed_date FROM labs_profiles</select>
+  <select id="findBadgesForBackup" resultType="com.example.todoapp.LabsBadge">SELECT id,badge_key,earned_at FROM labs_badges ORDER BY id</select>
+  <select id="findCompletionTodoIds" resultType="long">SELECT todo_id FROM labs_completion_events ORDER BY todo_id</select>
+  <delete id="deleteBadges">DELETE FROM labs_badges</delete>
+  <delete id="deleteCompletions">DELETE FROM labs_completion_events</delete>
+  <update id="restoreSettings">UPDATE labs_settings SET analysis_enabled=#{analysisEnabled},focus_enabled=#{focusEnabled},gamification_enabled=#{gamificationEnabled},weekly_review_enabled=#{weeklyReviewEnabled},focus_work_minutes=#{focusWorkMinutes},focus_break_minutes=#{focusBreakMinutes} WHERE id=1</update>
+  <update id="restoreProfile">UPDATE labs_profiles SET experience=#{experience},level=#{level},streak_days=#{streakDays},last_completed_date=#{lastCompletedDate} WHERE id=1</update>
+  <insert id="restoreBadge">INSERT IGNORE INTO labs_badges (id,badge_key,earned_at) VALUES (#{id},#{badgeKey},#{earnedAt})</insert>
+  <insert id="restoreCompletion">INSERT IGNORE INTO labs_completion_events (todo_id) VALUES (#{todoId})</insert>
+</mapper>

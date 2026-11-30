@@ -15,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TodoService {
 
     private final TodoMapper todoMapper;
+    private final LabsService labsService;
 
-    public TodoService(TodoMapper todoMapper) {
+    public TodoService(TodoMapper todoMapper, LabsService labsService) {
         this.todoMapper = todoMapper;
+        this.labsService = labsService;
     }
 
     public List<Todo> search(String keyword, String category, String order) {
@@ -85,6 +87,7 @@ public class TodoService {
             todo.setScheduleChangeCount(existing.getScheduleChangeCount());
         }
         int result = todoMapper.update(todo);
+        if (!wasCompleted && isCompleted) labsService.recordCompletion(todo);
         log.info("Todo update completed: id={}", todo.getId());
         return result;
     }
