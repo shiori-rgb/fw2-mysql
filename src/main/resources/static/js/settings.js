@@ -1,20 +1,21 @@
 (function () {
   const panels = document.querySelectorAll('#general, #labs, #data');
-  panels.forEach((panel) => {
+  panels.forEach(function (panel) {
     panel.classList.add('settings-panel--collapsible');
+    if (panel.querySelector('.settings-panel-close')) return;
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'settings-panel-close';
-    close.textContent = '閉じる';
-    close.addEventListener('click', () => {
+    close.textContent = 'Close';
+    close.addEventListener('click', function () {
       panel.classList.remove('is-visible');
-      document.querySelectorAll('.settings-feature-button').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('.settings-feature-button').forEach(function (item) { item.setAttribute('aria-expanded', 'false'); });
       history.replaceState(null, '', window.location.pathname);
     });
     panel.append(close);
   });
 
-  document.querySelectorAll('.settings-sections a[href^="#"]').forEach((link) => {
+  document.querySelectorAll('.settings-sections a[href^="#"]').forEach(function (link) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = link.className + ' settings-feature-button';
@@ -24,62 +25,50 @@
     link.replaceWith(button);
   });
 
-  const showPanel = (button) => {
+  function show(button) {
     const panel = document.getElementById(button.dataset.settingsTarget);
     if (!panel) return;
-    panels.forEach((item) => item.classList.remove('is-visible'));
-    document.querySelectorAll('.settings-feature-button').forEach((item) => item.setAttribute('aria-expanded', 'false'));
+    panels.forEach(function (item) { item.classList.remove('is-visible'); });
+    document.querySelectorAll('.settings-feature-button').forEach(function (item) { item.setAttribute('aria-expanded', 'false'); });
     panel.classList.add('is-visible');
     button.setAttribute('aria-expanded', 'true');
     history.replaceState(null, '', '#' + panel.id);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  document.querySelectorAll('.settings-feature-button').forEach((button) => button.addEventListener('click', () => showPanel(button)));
+  }
+  document.querySelectorAll('.settings-feature-button').forEach(function (button) { button.addEventListener('click', function () { show(button); }); });
+  const hashButton = document.querySelector('[data-settings-target="' + window.location.hash.substring(1) + '"]');
+  if (hashButton) show(hashButton);
 
-  const hash = window.location.hash.substring(1);
-  const initialButton = hash ? document.querySelector('[data-settings-target="' + hash + '"]') : null;
-  if (initialButton) showPanel(initialButton);
-
-  const focusToggle = document.getElementById('focusEnabled');
-  const focusOptions = document.getElementById('focusTimeOptions');
-  if (focusToggle && focusOptions) {
-    const updateFocusOptions = () => focusOptions.classList.toggle('is-enabled', focusToggle.checked);
-    focusToggle.addEventListener('change', updateFocusOptions);
-    updateFocusOptions();
+  const focus = document.getElementById('focusEnabled');
+  const focusTimes = document.getElementById('focusTimeOptions');
+  if (focus && focusTimes) {
+    const update = function () { focusTimes.classList.toggle('is-enabled', focus.checked); };
+    focus.addEventListener('change', update);
+    update();
   }
 
   const exportButton = document.getElementById('exportButton');
-  if (exportButton) exportButton.addEventListener('click', () => {
-    const format = document.getElementById('exportFormat').value;
-    window.location.href = '/settings/data/export?format=' + encodeURIComponent(format);
+  if (exportButton) exportButton.addEventListener('click', function () {
+    window.location.href = '/settings/data/export?format=' + encodeURIComponent(document.getElementById('exportFormat').value);
   });
 
-  const previewFile = (inputId, url, targetId, formatter) => {
+  function preview(inputId, url, targetId, format) {
     const input = document.getElementById(inputId);
     if (!input) return;
-    input.addEventListener('change', async () => {
+    input.addEventListener('change', async function () {
       if (!input.files.length) return;
       const form = new FormData();
       form.append('file', input.files[0]);
       try {
         const response = await fetch(url, { method: 'POST', body: form });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || '読み込みに失敗しました');
-        document.getElementById(targetId).textContent = formatter(data);
+        if (!response.ok) throw new Error(data.message || 'Preview failed');
+        document.getElementById(targetId).textContent = format(data);
       } catch (error) {
         document.getElementById(targetId).textContent = error.message;
       }
     });
-  };
-  previewFile('importFile', '/settings/data/import/preview', 'importPreview', (data) => 'プレビュー: ' + data.count + '件（先頭' + data.items.length + '件）');
-  previewFile('restoreFile', '/settings/data/restore/preview', 'restorePreview', (data) => 'バックアップ: Todo ' + data.todos + '件 / プロジェクト ' + data.projects + '件 / 自動化ルール ' + data.automationRules + '件');
-
-  const notificationButton = document.getElementById('notificationPermission');
-  if (notificationButton) notificationButton.addEventListener('click', () => {
-    const status = document.getElementById('notificationStatus');
-    if (!('Notification' in window)) { status.textContent = 'このブラウザは通知に対応していません。'; return; }
-    Notification.requestPermission().then((permission) => {
-      status.textContent = permission === 'granted' ? 'ブラウザ通知が許可されました。' : '通知は許可されませんでした。';
-    });
-  });
+  }
+  preview('importFile', '/settings/data/import/preview', 'importPreview', function (data) { return 'Preview: ' + data.count + ' items'; });
+  preview('restoreFile', '/settings/data/restore/preview', 'restorePreview', function (data) { return 'Backup: Todo ' + data.todos + ' / Projects ' + data.projects; });
 })();
