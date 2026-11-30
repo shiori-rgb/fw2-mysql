@@ -1,5 +1,5 @@
 (function () {
-  const panels = document.querySelectorAll('#general, #integrations, #labs, #data');
+  const panels = document.querySelectorAll('#general, #labs, #data');
   panels.forEach(function (panel) {
     panel.classList.add('settings-panel--collapsible');
     if (panel.querySelector('.settings-panel-close')) return;
